@@ -1,0 +1,26 @@
+name: Bharat Makers Cloud Publisher
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  publish_due_shorts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install google-api-python-client google-auth-httplib2 google-auth-oauthlib
+
+      - name: Run Drive -> YouTube Public Publisher
+        env:
+          GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+          DRIVE_ROOT_FOLDER_NAME: "Bharat_Makers_Autopilot_Future"
+          STAGING_SUBFOLDER: "03_scheduled_archive"
+        run: python publisher.py
