@@ -1,4 +1,4 @@
-name: Bharat Makers Cloud Publisher
+name: Bharat Makers Cloud Publisher & Alerts
 
 on:
   schedule:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish_due_shorts:
+  publish_and_alert:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -24,9 +24,23 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install google-api-python-client google-auth-httplib2 google-auth-oauthlib
+        run: pip install google-api-python-client google-auth-httplib2 google-auth-oauthlib requests
 
-      - name: Run Drive -> YouTube Public Publisher
+      - name: Run Tablet-Independent Manual Upload Alerts (Drive 05_manual_alerts)
+        env:
+          GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
+          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          DRIVE_ROOT_FOLDER_NAME: "Bharat_Makers_Autopilot_Future"
+          ALERTS_SUBFOLDER: "05_manual_alerts"
+        run: |
+          if [ -f manual_alert_cloud.py ]; then
+            python manual_alert_cloud.py
+          else
+            echo "manual_alert_cloud.py not pushed to repo yet — skipping."
+          fi
+
+      - name: Run Drive -> YouTube Public Publisher (Optional Auto Mode)
         env:
           GOOGLE_TOKEN_JSON: ${{ secrets.GOOGLE_TOKEN_JSON }}
           DRIVE_ROOT_FOLDER_NAME: "Bharat_Makers_Autopilot_Future"
