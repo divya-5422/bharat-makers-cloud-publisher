@@ -2,8 +2,16 @@ name: Bharat Makers Cloud Publisher
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    # Exact IST publish slots (UTC): 09:00, 12:00, 14:00, 17:30, 20:00 IST
+    - cron: "30 3,6,8,14 * * *"
+    - cron: "0 12 * * *"
+    # Hourly fallback for custom slots
+    - cron: "0 * * * *"
   workflow_dispatch:
+
+concurrency:
+  group: bharat-makers-cloud-publisher
+  cancel-in-progress: false
 
 jobs:
   publish_due_shorts:
